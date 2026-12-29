@@ -1,0 +1,259 @@
+---
+import Icon from "./Icon.astro";
+import "../styles/experiment.css";
+const nodes = [
+  ["message", "Question"],
+  ["model", "Model"],
+  ["terminal", "Python"],
+  ["database", "Files"],
+] as const;
+const steps = [
+  {
+    from: 0,
+    to: 1,
+    role: "User",
+    data: "Which Python version runs our tests in CI?",
+    note: "Our program sends the question and the list of files the model can request.",
+  },
+  {
+    from: 1,
+    to: 2,
+    role: "Model decision",
+    data: '{"action":"read", "value":"pyproject.toml"}',
+    note: "The model returns a request for a file. At this point no file has been read.",
+  },
+  {
+    from: 2,
+    to: 3,
+    role: "Tool call",
+    data: 'read("pyproject.toml")',
+    note: "Python checks the name against its dictionary and looks up the file.",
+  },
+  {
+    from: 3,
+    to: 1,
+    role: "Observation",
+    data: 'requires-python = ">=3.10"',
+    note: "Python adds the result to the next request. The model knows the minimum version, but the CI job could run something newer.",
+  },
+  {
+    from: 1,
+    to: 2,
+    role: "Model decision",
+    data: '{"action":"read", "value":".github/workflows/test.yml"}',
+    note: "The model asks to inspect the workflow. The first request and its result stay in the history.",
+  },
+  {
+    from: 2,
+    to: 3,
+    role: "Tool call",
+    data: 'read(".github/workflows/test.yml")',
+    note: "The same Python function runs again with a different filename.",
+  },
+  {
+    from: 3,
+    to: 1,
+    role: "Observation",
+    data: 'python-version: "3.12.7"',
+    note: "The next model request includes the version pinned in the test job. Now there is evidence for an answer.",
+  },
+  {
+    from: 1,
+    to: 0,
+    role: "Final answer",
+    data: "CI uses Python 3.12.7.",
+    note: "Python receives the finish action and returns its value. Three model decisions led to two file reads.",
+  },
+];
+---
+
+<section class="wide experiment agent-walk" aria-label="Interactive agent trace">
+  <header class="lab-head">
+    <span class="label">
+      <Icon name="terminal" /> Trace the loop
+    </span>
+    <span class="lab-count" aria-live="polite">
+      Step 1 of {steps.length}
+    </span>
+  </header>
+  <div class="diagram" aria-hidden="true">
+    <div class="track">
+      <i></i>
+    </div>
+    {nodes.map(([icon, name]) => (
+      <div class="node">
+        <span>
+          <Icon name={icon} size={24} />
+        </span>
+        {name}
+      </div>
+    ))}
+  </div>
+  <div class="frames" aria-live="polite">
+    {steps.map(({ from, to, role, data, note }, i) => (
+      <div class="frame" hidden={i !== 0} data-from={from} data-to={to}>
+        <div class="packet">
+          <small>{role}</small>
+          <samp>{data}</samp>
+        </div>
+        <p>{note}</p>
+      </div>
+    ))}
+  </div>
+  <div class="lab-controls">
+    <button class="reset" type="button">
+      <Icon name="reset" size={17} />
+      Reset
+    </button>
+    <div>
+      <button type="button" class="secondary prev" disabled>
+        Back
+      </button>
+      <button type="button" class="action next">
+        Next step
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  for (const lab of document.querySelectorAll<HTMLElement>(".agent-walk")) {
+    const steps = [...lab.querySelectorAll<HTMLElement>(".frame")];
+    const nodes = [...lab.querySelectorAll<HTMLElement>(".node")];
+    const next = lab.querySelector<HTMLButtonElement>(".next")!;
+    const back = lab.querySelector<HTMLButtonElement>(".prev")!;
+    let at = 0;
+    function draw(index: number) {
+      at = index;
+      steps.forEach((s, i) => {
+        s.hidden = i !== at;
+      });
+      const { from, to } = steps[at].dataset;
+      lab.style.setProperty("--from", (Number(from) * 100) / (nodes.length - 1) + "%");
+      lab.style.setProperty("--to", (Number(to) * 100) / (nodes.length - 1) + "%");
+      const dot = lab.querySelector<HTMLElement>(".track i")!;
+      dot.replaceWith(dot.cloneNode());
+      nodes.forEach((node, i) => {
+        node.classList.toggle("source", i === Number(from));
+        node.classList.toggle("active", i === Number(to));
+      });
+      lab.querySelector(".lab-count")!.textContent = "Step " + (at + 1) + " of " + steps.length;
+      back.disabled = at === 0;
+      next.textContent = at === steps.length - 1 ? "Start over" : "Next step";
+    }
+    lab.querySelector(".reset")!.addEventListener("click", () => draw(0));
+    next.addEventListener("click", () => draw((at + 1) % steps.length));
+    back.addEventListener("click", () => draw(Math.max(0, at - 1)));
+    draw(0);
+  }
+</script>
+<style>
+  .diagram {
+    display: flex;
+    position: relative;
+    margin: 1.65rem var(--pad) 1.25rem;
+  }
+  .track {
+    position: absolute;
+    top: 26px;
+    height: 2px;
+    left: 12.5%;
+    width: 75%;
+    background: var(--line);
+  }
+  .track i {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--bright);
+    border-radius: 50%;
+    top: -5px;
+    left: var(--to);
+    animation: travel 0.54s ease-in-out both;
+  }
+  @keyframes travel {
+    from {
+      left: var(--from);
+    }
+    to {
+      left: var(--to);
+    }
+  }
+  .node {
+    z-index: 1;
+    width: 25%;
+    color: var(--muted);
+    text-align: center;
+    font: 500 0.84rem var(--mono);
+  }
+  .node span {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    margin: 0 auto 0.65rem;
+  }
+  .source,
+  .active {
+    color: var(--accent);
+  }
+  .source span {
+    border-color: var(--bright);
+    background: var(--tint);
+  }
+  .active span {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .frames {
+    padding: 0 var(--pad) 1.3rem;
+  }
+  .frame {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .packet {
+    background: var(--tint);
+    padding: 0.85rem 1.1rem;
+    border-radius: 6px;
+  }
+  small {
+    display: block;
+    font: 500 0.8125rem var(--mono);
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+  samp {
+    display: block;
+    font-size: 0.94rem;
+    color: var(--heading);
+    overflow-wrap: anywhere;
+  }
+  p {
+    min-height: 3.2em;
+  }
+  @media (max-width: 600px) {
+    .node {
+      font-size: 0.79rem;
+    }
+    .node span {
+      width: 44px;
+    }
+    .track {
+      top: 21px;
+    }
+    samp {
+      font-size: 0.865rem;
+    }
+    .packet {
+      min-height: 7rem;
+      padding: 0.85rem;
+    }
+    p {
+      min-height: 6.4em;
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import Shell from "../layouts/Shell.astro";
+import Trico from "../components/Trico.astro";
+---
+
+<Shell title="Page missing">
+  <section>
+    <Trico pose="thinking" />
+    <h1>Page missing</h1>
+    <p>
+      Trico checked the footnotes, too. Try the <a href="/archive/">article archive</a>.
+    </p>
+  </section>
+</Shell>
+<style>
+  section {
+    text-align: center;
+    padding: 5rem 0;
+  }
+  section :global(img) {
+    width: 150px;
+    margin: 0 auto 1rem;
+  }
+  p {
+    margin-top: 1rem;
+  }
+</style>

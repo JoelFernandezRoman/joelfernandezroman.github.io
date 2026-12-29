@@ -1,0 +1,172 @@
+---
+const poses = {
+  laptop: "typing on a laptop beside coffee and books",
+  book: "reading a technical book",
+  terminal: "holding up a tiny terminal",
+  thinking: "thinking through a problem",
+  coffee: "sipping coffee",
+  hooray: "celebrating a passing test",
+  sleep: "sleeping on a book",
+};
+type Props = { pose: keyof typeof poses; lines?: (string | undefined)[]; label?: boolean };
+const { pose, lines, label } = Astro.props;
+const alt = "Trico, a green triceratops with round glasses, " + poses[pose];
+const art = {
+  src: "/trico/" + pose + ".webp",
+  width: pose === "laptop" ? 1080 : 460,
+  height: pose === "laptop" ? 720 : 460,
+};
+---
+
+{lines ? (
+  <div class:list={["trico", { vignette: label }]}>
+    <button
+      type="button"
+      class="hear"
+      aria-label="Hear from Trico"
+      title="Hear from Trico"
+      aria-expanded="false"
+      data-lines={JSON.stringify(lines.filter(Boolean))}
+    >
+      <img {...art} alt={alt} fetchpriority="high" />
+    </button>
+    {label && (
+      <svg
+        class="name-tag"
+        aria-hidden="true"
+        viewBox="0 0 86 76"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.85"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <g transform="translate(22 3) rotate(9)">
+          <path d="M1 6Q10 3 19 3M11 5Q8 14 8 23M16 12l-1 10q2-9 7-11m4 0q-4 16 2 9m-1-14 .5-.9M39 13c1-7-10 1-8 7q2 5 10-2m6-8c-5 0-9 14-2 12 6-2 6-15 0-11" />
+        </g>
+        <path d="M57 39c5 16-21 26-21 16 1-9 20 9-27 13m7-7L7 68l10 4" stroke-width="1.5" />
+      </svg>
+    )}
+    <span class="speech" role="status" hidden></span>
+  </div>
+) : (
+  <img {...art} class="spot-trico" alt={alt} loading="lazy" />
+)}
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>(".trico:has(.hear)")) {
+    const button = box.querySelector<HTMLButtonElement>(".hear")!;
+    const speech = box.querySelector<HTMLElement>(".speech")!;
+    const lines: string[] = JSON.parse(button.dataset.lines!);
+    let at = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    function close() {
+      speech.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      clearTimeout(timer);
+    }
+    button.addEventListener("click", () => {
+      clearTimeout(timer);
+      speech.hidden = false;
+      speech.textContent = lines[at++ % lines.length];
+      button.setAttribute("aria-expanded", "true");
+      timer = setTimeout(close, 5500);
+    });
+    button.addEventListener("blur", close);
+    button.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+  }
+</script>
+<style>
+  .trico {
+    position: relative;
+    isolation: isolate;
+  }
+  .hear {
+    width: 100%;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .hear img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .name-tag {
+    position: absolute;
+    width: 24%;
+    right: 1.5%;
+    top: -10%;
+    color: var(--muted);
+    transform: rotate(3deg);
+    pointer-events: none;
+  }
+  .speech {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 8%;
+    padding: 0.7rem 1rem;
+    width: max-content;
+    max-width: min(235px, 64vw);
+    text-align: center;
+    font-size: 0.9625rem;
+    font-weight: 500;
+    line-height: 1.42;
+    background: var(--surface);
+    color: var(--heading);
+    border: 1px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 2px 3px var(--ink);
+    pointer-events: none;
+  }
+  .speech::before {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    left: 54%;
+    top: -7px;
+    transform: rotate(45deg);
+    background: var(--surface);
+    border: 1px solid var(--ink);
+    border-width: 1px 0 0 1px;
+  }
+  :global(.article-head) .speech {
+    left: auto;
+    right: 0;
+    transform: none;
+    bottom: -12%;
+  }
+  :global(.article-head) .speech::before {
+    left: auto;
+    right: 26%;
+  }
+  @media (max-width: 720px) {
+    :global(.article-head) .speech {
+      top: 85%;
+      bottom: auto;
+    }
+    :global(.article-head) .speech::before {
+      right: 17%;
+    }
+  }
+  :global([data-theme="dark"]) .speech {
+    box-shadow: 2px 3px var(--line);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hear img {
+      transition: transform 0.23s ease;
+    }
+    .hear:hover img {
+      transform: translateY(-3px) rotate(-1deg);
+    }
+    .hear:active img {
+      transform: scale(0.97);
+    }
+  }
+</style>

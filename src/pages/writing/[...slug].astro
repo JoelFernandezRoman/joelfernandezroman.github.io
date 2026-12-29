@@ -1,0 +1,109 @@
+---
+import { render } from "astro:content";
+import type { InferGetStaticPropsType } from "astro";
+import Shell from "../../layouts/Shell.astro";
+import Meta from "../../components/Meta.astro";
+import Save from "../../components/Save.astro";
+import Row from "../../components/Row.astro";
+import Trico from "../../components/Trico.astro";
+import Icon from "../../components/Icon.astro";
+import { link, published, related, summary } from "../../lib/notebook";
+import "../../styles/article.css";
+
+export async function getStaticPaths() {
+  const posts = await published();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, previous: posts[i + 1], next: posts[i - 1], more: related(post, posts) },
+  }));
+}
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { post, previous, next, more } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, pose, comment } = post.data;
+const sections = headings.filter((h) => h.depth === 2);
+const long = sections.filter((section) => section.slug !== "references").length >= 4;
+const lines = [
+  comment,
+  "Try clicking a section title to link directly to it.",
+  "I saved your place. Well, I sat on the page.",
+];
+---
+
+<Shell title={title} summary={summary(post)} article>
+  <article class:list={["article", { long }]}>
+    <header class="article-head">
+      <div>
+        <a href="/archive/" class="kicker">
+          <Icon name="archive" size={16} /> Article archive
+        </a>
+        <h1>{title.replace(/\b([A-Z]{2,4}) (?=[A-Z])/g, "$1\u00a0")}</h1>
+        {post.data.summary && <p class="dek">{post.data.summary}</p>}
+        <div class="byline">
+          <Meta post={post} full />
+          <Save id={post.id} title={title} />
+        </div>
+      </div>
+      <div class="subject">
+        <Trico pose={pose} lines={lines} />
+      </div>
+    </header>
+    <div class="reading-grid">
+      {long && (
+        <aside class="contents">
+          <details open>
+            <summary class="label">
+              <Icon name="contents" size={17} />
+              On this page
+            </summary>
+            <ol>
+              {sections.map(({ text, slug }) => (
+                <li>
+                  <a href={"#" + slug}>{text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </aside>
+      )}
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+  <div class="afterword">
+    <div class="turn-page">
+      {previous && (
+        <a href={link(previous)}>
+          <span class="label">Previous article</span>
+          {previous.data.title}
+        </a>
+      )}
+      {next && (
+        <a href={link(next)} class="next">
+          <span class="label">Next article</span>
+          {next.data.title}
+        </a>
+      )}
+    </div>
+    {more.length > 0 && (
+      <section>
+        <div class="section-heading">
+          <h2>
+            <Icon name="writing" size={22} />
+            Related articles
+          </h2>
+        </div>
+        {more.map((p) => (
+          <Row post={p} />
+        ))}
+      </section>
+    )}
+    <a class="browse" href="/archive/">
+      <Icon name="archive" size={17} /> Browse all articles
+    </a>
+  </div>
+</Shell>
+<script>
+  import "../../lib/reader";
+</script>

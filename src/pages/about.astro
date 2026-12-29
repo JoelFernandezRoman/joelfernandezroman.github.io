@@ -1,0 +1,129 @@
+---
+import Shell from "../layouts/Shell.astro";
+import Social from "../components/Social.astro";
+import Trico from "../components/Trico.astro";
+---
+
+<Shell title="About">
+  <div class="about">
+    <div>
+      <h1>
+        Hi, I’m Joel Fernández<span>.</span>
+      </h1>
+      <p>
+        I’m a software engineer who likes taking things apart, especially when they’re made of Python, a
+        database, and a few very optimistic assumptions.
+      </p>
+      <p>
+        This notebook is where I work through the questions that follow me home. What did the model
+        actually see? Where did that request spend a second? Could a smaller program teach me the same
+        thing?
+      </p>
+      <p>
+        I like starting with something you can run in a terminal. When the interesting part happens
+        between two lines of code, I build a little experiment you can step through here.
+      </p>
+      <h2>Meet Trico</h2>
+      <p>
+        The triceratops in the margins is my rubber duck. Tap him for the occasional aside. He takes his
+        coffee black and his examples reproducible.
+      </p>
+      <h2>Keep in touch</h2>
+      <p>Find me on GitHub and LinkedIn, or follow the writing in your favorite RSS reader.</p>
+      <Social />
+    </div>
+    <div class="art">
+      <Trico
+        pose="coffee"
+        lines={[
+          "I’m still waiting for a mug with three handles.",
+          "Give me a minute. My coffee is compiling.",
+        ]}
+      />
+    </div>
+    <section id="experience">
+      <h2>Work experience</h2>
+      <ol>
+        <li>
+          <h3>Aily Labs</h3>
+          <div>AI Systems Engineer · May 2025 – Present</div>
+          <p>I build the systems that coordinate Super Agent’s tools and memory.</p>
+        </li>
+        <li>
+          <h3>BuscarAyudas.es</h3>
+          <div>Founder · Oct 2025 – Mar 2026</div>
+          <p>I built a search engine for Spanish public grants that extracted eligibility rules, deadlines, and budgets from PDFs and indexed over 3,000 grants.</p>
+        </li>
+        <li>
+          <h3>MiceLab, University of Girona</h3>
+          <div>Data Engineer · Jan 2025 – Oct 2025</div>
+          <p>I built Python tools that helped diabetes researchers standardize clinical data and reproduce their analyses.</p>
+        </li>
+        <li>
+          <h3>MJN-Neuro</h3>
+          <div>Data Scientist · Feb 2023 – Jul 2024</div>
+          <p>I trained models to predict seizures from physiological signals and built the Python software that ran them in real time.</p>
+        </li>
+      </ol>
+    </section>
+  </div>
+</Shell>
+<style>
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 39rem) 1fr;
+    column-gap: 5%;
+    padding: 4.5rem 0;
+    font-size: 1.16rem;
+    line-height: 1.75;
+  }
+  h1 {
+    font-size: clamp(2rem, 4vw, 2.85rem);
+    margin-bottom: 2rem;
+  }
+  span {
+    color: var(--green);
+  }
+  p {
+    margin-bottom: 1.3rem;
+  }
+  h2 {
+    margin: 2.25rem 0 1rem;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li {
+    border-top: 1px solid var(--line);
+    padding-top: 1.15rem;
+  }
+  li h3 {
+    font-size: 1.2rem;
+  }
+  li div {
+    font: 500 0.84rem/1.6 var(--mono);
+    color: var(--accent);
+    margin: 0.3rem 0 0.5rem;
+  }
+  li p {
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+  .art {
+    max-width: 230px;
+    justify-self: center;
+  }
+  @media (max-width: 720px) {
+    .about {
+      display: block;
+      font-size: 1.075rem;
+      padding: 2.5rem 0 0;
+    }
+    .art {
+      width: 150px;
+      margin: 2rem auto;
+    }
+  }
+</style>

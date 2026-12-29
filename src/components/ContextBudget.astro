@@ -1,0 +1,164 @@
+---
+import "../styles/experiment.css";
+import Icon from "./Icon.astro";
+---
+
+<section class="wide experiment budget" aria-label="Context budget simulator">
+  <header class="lab-head">
+    <span class="label">
+      <Icon name="model" size={18} />
+      Context budget
+    </span>
+    <span class="lab-count">8,192 tokens</span>
+  </header>
+  <div class="lab">
+    <div class="meter" aria-hidden="true">
+      <i style="width:12.5%"></i>
+      <i style="width:37.5%"></i>
+      <i class="slice" style="width:25%"></i>
+      <i style="width:12.5%"></i>
+    </div>
+    <ul>
+      <li>
+        Instructions <b>1,024</b>
+      </li>
+      <li>
+        History <b>3,072</b>
+      </li>
+      <li>
+        Tool result <b>2,048</b>
+      </li>
+      <li>
+        Answer <b>1,024</b>
+      </li>
+    </ul>
+    <label>
+      Tool result size <output>2,048 tokens</output>
+      <input
+        type="range"
+        min="0"
+        max="6144"
+        value="2048"
+        step="256"
+        aria-label="Tool result size in tokens"
+      />
+    </label>
+    <p class="feedback" aria-live="polite">
+      1,024 tokens left
+    </p>
+  </div>
+</section>
+<script>
+  for (const lab of document.querySelectorAll<HTMLElement>(".budget")) {
+    const slider = lab.querySelector<HTMLInputElement>("input")!;
+    const fmt = new Intl.NumberFormat("en-US");
+    function update() {
+      const result = Number(slider.value);
+      const left = 8192 - 1024 - 3072 - result - 1024;
+      lab.querySelector("output")!.value = fmt.format(result) + " tokens";
+      lab.querySelector<HTMLElement>("li:nth-child(3) b")!.textContent = fmt.format(result);
+      lab.querySelector<HTMLElement>(".slice")!.style.width = (result / 8192) * 100 + "%";
+      lab.classList.toggle("over", left < 0);
+      lab.querySelector(".feedback")!.textContent =
+        left < 0
+          ? fmt.format(-left) + " tokens over budget. Shorten the tool result or remove older history."
+          : !left
+            ? "Exactly full. There’s no room for another turn."
+            : fmt.format(left) + " tokens left";
+    }
+    slider.addEventListener("input", update);
+    update();
+  }
+</script>
+<style>
+  .lab {
+    padding: var(--pad);
+  }
+  .meter {
+    display: flex;
+    background: var(--subtle);
+    border-radius: 5px;
+    height: 36px;
+    overflow: hidden;
+    gap: 0;
+  }
+  .meter i {
+    flex: none;
+    border-right: 2px solid var(--surface);
+  }
+  .meter i:first-child,
+  li:first-child::before {
+    background: var(--violet);
+  }
+  .meter i:nth-child(2),
+  li:nth-child(2)::before {
+    background: var(--blue);
+  }
+  .meter i:nth-child(3),
+  li:nth-child(3)::before {
+    background: var(--bright);
+  }
+  .meter i:nth-child(4),
+  li:nth-child(4)::before {
+    background: var(--gold);
+  }
+  .over .meter {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+  .lab ul {
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    list-style: none;
+    gap: 0.3rem 2rem;
+    margin: 1.35rem 0;
+  }
+  .lab li {
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.94rem;
+  }
+  .lab li::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  b,
+  output {
+    margin-left: auto;
+    font: 500 0.92rem var(--mono);
+  }
+  label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    color: var(--heading);
+  }
+  input {
+    width: 100%;
+    min-height: 42px;
+    margin: 0;
+    cursor: pointer;
+  }
+  .feedback {
+    font-weight: 550;
+    color: var(--accent);
+    background: var(--tint);
+    padding: 0.8rem 1rem;
+    border-radius: 5px;
+  }
+  .over .feedback {
+    color: var(--gold);
+    background: var(--gold-bg);
+  }
+  @media (max-width: 550px) {
+    .lab ul {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>

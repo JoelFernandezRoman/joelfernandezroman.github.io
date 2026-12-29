@@ -1,0 +1,74 @@
+---
+title: "How Context Windows Actually Work"
+summary: "An interactive look at what fits in a model request and what gets left behind."
+date: "2026-12-02"
+topics: ["AI","Architecture"]
+pose: "thinking"
+comment: "I can only read the pages you give me."
+minutes: 4
+---
+
+import ContextBudget from "../components/ContextBudget.astro"
+import Aside from "../components/Aside.astro"
+
+The conversation in a chat sidebar can stretch back for months. A single model request has a finite size. Somewhere between the two, a piece of software has to choose what goes in.
+
+That distinction explains a strange bug. You can scroll up, point at the message that contains the answer, and still be talking to a model that never received it.
+
+## A budget for one request
+
+A model processes text in chunks called tokens. The exact split depends on the tokenizer. A long identifier might use several tokens. A common word, including its leading space, might use one. The context window puts a limit on how many tokens a model can work with in one request.
+
+For this example, imagine a model with a shared window of 8,192 tokens. We set aside 1,024 for the answer. Instructions and tool definitions take 1,024 more. The conversation, including the latest question, takes another 3,072.
+
+That leaves 3,072 tokens for a file the model asked to read. Try moving the slider until the file no longer fits.
+
+<ContextBudget />
+
+These numbers are illustrative. In a real application I check the provider’s accounting for message formatting, tool definitions, and any reasoning tokens. An output cap can also be smaller than the space left in the window. [OpenAI’s guide to conversation state](https://developers.openai.com/api/docs/guides/conversation-state#managing-the-context-window) gives one concrete example of these limits.
+
+## What should leave first?
+
+Here’s a tiny history from a release assistant. The user asks us to deploy to staging only. A tool returns an enormous list of build artifacts. The user picks build 917.
+
+If I keep the most recent messages until the request fits, the first thing I lose may be the word *staging*. The longest item is still in the request, and the most important constraint has gone.
+
+| Item | Can I recover it? | What I’d keep |
+| --- | --- | --- |
+| User’s instruction | Only from the original message | Exact wording and source |
+| Artifact listing | Yes, for this immutable build | Build ID and lookup details |
+| Selected artifact | Only from the selection | The selection and its ID |
+
+I want to store the complete history separately. Then I can assemble a smaller view for the model. A tool result I can recover is a good candidate for replacement with a short receipt.
+
+```json title="A replacement tool result"
+{
+  "build": 917,
+  "omitted": "artifact listing",
+  "retrieve_with": "list_artifacts(build=917)"
+}
+```
+
+<Aside kind="warning" title="Watch for moving targets">
+
+A lookup for `latest` may return a different build tomorrow. Record a stable identifier before relying on a future lookup. Keep deployment restrictions in the code that authorizes the operation, too.
+
+</Aside>
+
+## The next turn costs more
+
+Take the slider back to 2,048 tokens. There’s room for the planned output plus another 1,024 tokens. Suppose the model then uses the full output allowance. That answer becomes part of the next request if I send the whole exchange back.
+
+The next turn starts with the old inputs, the answer, and a new question. Reserving another 1,024 tokens for a reply already fills this hypothetical window before the new question goes in. A conversation that fit a moment ago can overflow even when the next user message is just “why?”.
+
+## One useful debugging habit
+
+When a model appears to have forgotten something, I start at the last request. I look for the specific statement it needed, who said it, and whether a later result contradicted it.
+
+If the statement is missing, I can work on history selection. If it’s there, I have a different experiment to run. I can shorten surrounding distractions or ask the model to cite the relevant line, then compare the results on the same examples.
+
+It’s remarkably easy to lose an afternoon adjusting instructions for a request that never contained the evidence.
+
+## References
+
+1. [OpenAI · Managing the context window](https://developers.openai.com/api/docs/guides/conversation-state#managing-the-context-window)

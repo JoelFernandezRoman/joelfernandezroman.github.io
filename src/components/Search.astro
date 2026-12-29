@@ -1,0 +1,206 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<dialog aria-label="Search writing" id="search">
+  <form method="dialog">
+    <Icon name="search" size={22} />
+    <input
+      autofocus
+      id="query"
+      type="search"
+      aria-label="Search articles and topics"
+      placeholder="Search articles…"
+      autocomplete="off"
+    />
+    <button type="submit" class="icon-button" aria-label="Close search">
+      <Icon name="close" />
+    </button>
+  </form>
+  <div class="matches">
+    <p id="result-count" class="label" role="status"></p>
+    <ul id="results"></ul>
+  </div>
+  <div class="search-footer">
+    <a href="/archive/">Browse the archive</a>
+    <span>
+      <kbd>Esc</kbd> to close
+    </span>
+  </div>
+</dialog>
+<script>
+  const modal = document.querySelector<HTMLDialogElement>("#search")!;
+  const input = modal.querySelector<HTMLInputElement>("#query")!;
+  const results = modal.querySelector<HTMLElement>("#results")!;
+  const status = modal.querySelector<HTMLElement>("#result-count")!;
+  type Result = {
+    title: string;
+    summary: string;
+    topics: string[];
+    url: string;
+    sections: string;
+    date: string;
+  };
+  let posts: Result[] | undefined;
+  function show() {
+    if (!posts) return;
+    const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const matches = posts.filter((post) => {
+      const corpus = [post.title, ...post.topics, post.summary, post.sections, post.date]
+        .join(" ")
+        .toLowerCase();
+      return words.every((word) => corpus.includes(word));
+    });
+    status.textContent = !words.length
+      ? "Recent articles"
+      : !matches.length
+        ? "No matches. Try another word."
+        : matches.length + (matches.length === 1 ? " match" : " matches");
+    results.replaceChildren(
+      ...matches.slice(0, words.length ? undefined : 5).map((post) => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = post.url;
+        const title = document.createElement("strong");
+        title.textContent = post.title;
+        const details = document.createElement("small");
+        details.textContent = post.topics.join(" · ") + "   /   " + post.date;
+        link.append(title, details);
+        item.append(link);
+        return item;
+      }),
+    );
+  }
+  async function openSearch() {
+    if (modal.open) return;
+    modal.showModal();
+    input.focus();
+    input.select();
+    if (!posts) {
+      status.textContent = "Loading articles…";
+      try {
+        const response = await fetch("/search.json");
+        if (!response.ok) throw Error();
+        posts = await response.json();
+      } catch {
+        status.textContent = "Couldn’t load search. The archive is still available.";
+      }
+    }
+    show();
+  }
+  document.querySelector("#open-search")!.addEventListener("click", openSearch);
+  input.addEventListener("input", show);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) modal.close();
+  });
+  modal.addEventListener("keydown", (event) => {
+    const links = [...results.querySelectorAll("a")];
+    const index = links.findIndex((a) => a === document.activeElement);
+    if (event.key === "Enter" && event.target === input) {
+      event.preventDefault();
+      links[0]?.click();
+    }
+    if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    (links[index + (event.key === "ArrowDown" ? 1 : -1)] ?? input).focus();
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openSearch();
+    } else if (
+      e.key === "/" &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !(e.target as HTMLElement)?.closest("input,textarea,select,[contenteditable]")
+    ) {
+      e.preventDefault();
+      openSearch();
+    }
+  });
+</script>
+<style>
+  dialog {
+    width: min(590px, 92vw);
+    margin: min(16vh, 140px) auto auto;
+    padding: 0;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 12px 70px #021c1433;
+    overflow: hidden;
+  }
+  dialog::backdrop {
+    background: #021a13a3;
+  }
+  form,
+  .search-footer {
+    padding: 0.65rem 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  form {
+    border-bottom: 1px solid var(--line);
+    color: var(--accent);
+  }
+  input {
+    flex: 1;
+    width: 0;
+    border: 0;
+    background: none;
+    outline: none;
+    color: var(--heading);
+    font-size: 1.15rem;
+    min-height: 44px;
+  }
+  .matches {
+    padding: 0.7rem;
+    max-height: 54dvh;
+    overflow: auto;
+  }
+  .label {
+    padding: 0.3rem 0.6rem 0.5rem;
+    margin: 0;
+  }
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  #results :global(a) {
+    display: block;
+    padding: 0.75rem 0.65rem;
+    border-radius: 6px;
+    color: var(--heading);
+    text-decoration: none;
+  }
+  #results :global(a:is(:hover, :focus-visible)) {
+    background: var(--tint);
+    color: var(--accent);
+  }
+  #results :global(strong) {
+    color: inherit;
+    display: block;
+    line-height: 1.35;
+  }
+  #results :global(small) {
+    display: block;
+    font: 0.8125rem/1.6 var(--mono);
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+  .search-footer {
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  kbd {
+    font: 0.8125rem var(--mono);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0 0.2rem;
+  }
+</style>

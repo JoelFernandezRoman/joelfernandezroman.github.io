@@ -1,0 +1,76 @@
+---
+import { type Post, formatDate, minutes, topicUrl } from "../lib/notebook";
+import Icon from "./Icon.astro";
+interface Props {
+  post: Post;
+  full?: boolean;
+}
+const { post, full } = Astro.props;
+const { date, topics, draft } = post.data;
+---
+
+<div class="meta">
+  {draft && <strong>Draft</strong>}
+  <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+  <span class="reading">
+    <Icon name="clock" size={15} />
+    {minutes(post)} min read
+  </span>
+  <span class="tags">
+    {(full ? topics : topics.slice(0, 1)).map((topic) => (
+      <a class="topic" href={topicUrl(topic)}>
+        {topic}
+      </a>
+    ))}
+  </span>
+</div>
+<style is:global>
+  .meta,
+  .reading,
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .meta {
+    font: 400 0.835rem/1.6 var(--mono);
+    color: var(--muted);
+    gap: 0.45rem 1rem;
+  }
+  .reading {
+    gap: 0.38rem;
+  }
+  .reading::before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 0.6rem;
+  }
+  .tags {
+    gap: 0.4rem;
+  }
+  .topic {
+    font: 500 0.8rem/1.5 var(--mono);
+    text-decoration: none;
+    padding: 0.15rem 0.5rem;
+    border-radius: 5px;
+    background: var(--tint);
+    color: var(--accent);
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .topic:hover {
+    text-decoration: underline;
+  }
+  @media (max-width: 600px) {
+    .meta {
+      gap: 0.5rem 0.65rem;
+      font-size: 0.8125rem;
+    }
+    .reading::before {
+      margin-right: 0.2rem;
+    }
+  }
+</style>

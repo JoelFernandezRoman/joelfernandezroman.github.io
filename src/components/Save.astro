@@ -1,0 +1,19 @@
+---
+import Icon from "./Icon.astro";
+interface Props {
+  id: string;
+  title: string;
+}
+const { id, title } = Astro.props;
+---
+
+<button
+  type="button"
+  class="icon-button save js-only"
+  data-save={id}
+  aria-label={"Save " + title}
+  aria-pressed="false"
+  title="Save for later"
+>
+  <Icon name="bookmark" size={20} />
+</button>

@@ -1,0 +1,135 @@
+---
+import "../styles/experiment.css";
+import Icon from "./Icon.astro";
+---
+
+<section class="experiment wide cache" aria-label="HTTP cache simulator">
+  <header class="lab-head">
+    <span class="label">
+      <Icon name="database" size={18} />
+      Cache experiment
+    </span>
+    <span class="lab-count">Simulated HTTP/1.1</span>
+  </header>
+  <div class="lab-controls">
+    <label>
+      <input type="checkbox" class="cached" checked /> Browser has v1
+    </label>
+    <label>
+      <input type="checkbox" class="changed" /> Server has v2
+    </label>
+    <button class="action" type="button">
+      Send request
+    </button>
+  </div>
+  <div class="exchange">
+    <div>
+      <b>Request</b>
+      <pre class="request">GET /notes/7?lang=en HTTP/1.1
+Host: notebook.test
+Accept: text/plain
+If-None-Match: "v1"</pre>
+    </div>
+    <div>
+      <b>Response</b>
+      <pre class="response">Waiting for request…</pre>
+    </div>
+  </div>
+  <p role="status">Send the request, then change which version the server has.</p>
+</section>
+<script>
+  for (const lab of document.querySelectorAll<HTMLElement>(".cache")) {
+    const cached = lab.querySelector<HTMLInputElement>(".cached")!;
+    const changed = lab.querySelector<HTMLInputElement>(".changed")!;
+    const request = lab.querySelector<HTMLElement>(".request")!;
+    const response = lab.querySelector<HTMLElement>(".response")!;
+    const feedback = lab.querySelector<HTMLElement>("[role=status]")!;
+    const prepare = () => {
+      request.textContent =
+        "GET /notes/7?lang=en HTTP/1.1\nHost: notebook.test\nAccept: text/plain" +
+        (cached.checked ? '\nIf-None-Match: "v1"' : "");
+      response.textContent = "Waiting for request…";
+      feedback.textContent = "Ready. Predict the status code before sending.";
+    };
+    lab.addEventListener("change", prepare);
+    lab.querySelector("button")!.addEventListener("click", () => {
+      const version = changed.checked ? "v2" : "v1";
+      const reuse = cached.checked && !changed.checked;
+      const body = changed.checked ? "Revised note" : "First note";
+      response.textContent = reuse
+        ? 'HTTP/1.1 304 Not Modified\nETag: "v1"'
+        : 'HTTP/1.1 200 OK\nETag: "' + version + '"\nContent-Length: ' + body.length + "\n\n" + body;
+      feedback.textContent = reuse
+        ? "The tags match. Reuse the cached body. No body bytes crossed the wire."
+        : (cached.checked ? "The tags differ. " : "No validator was sent. ") +
+          "The server returns " +
+          body.length +
+          " bytes of content.";
+    });
+  }
+</script>
+<style>
+  .lab-controls {
+    border-top: 0;
+    gap: 0.8rem;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    min-height: 44px;
+  }
+  input {
+    margin: 0;
+    width: 17px;
+    height: 17px;
+  }
+  .exchange {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-block: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .exchange > div {
+    padding: 1.15rem var(--pad);
+  }
+  .exchange > div + div {
+    border-left: 1px solid var(--line);
+  }
+  pre {
+    font: 0.885rem/1.6 var(--mono);
+    white-space: pre-wrap;
+    margin: 0.6rem 0 0;
+    min-height: 7.6em;
+    overflow-wrap: anywhere;
+  }
+  b {
+    font-size: 0.98rem;
+    color: var(--accent);
+  }
+  p {
+    padding: 1rem var(--pad);
+    font-size: 0.98rem;
+  }
+  @media (max-width: 640px) {
+    .exchange {
+      grid-template-columns: 1fr;
+    }
+    .exchange > div + div {
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+    .request {
+      min-height: 4.8em;
+    }
+    .lab-controls {
+      gap: 0.25rem 0.75rem;
+    }
+    .action {
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+  }
+</style>

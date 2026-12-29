@@ -1,0 +1,103 @@
+.experiment {
+  margin: 2rem 0;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  font-size: 1.025rem;
+  line-height: 1.58;
+  --pad: clamp(1rem, 3vw, 1.55rem);
+}
+.lab-head,
+.lab-controls,
+.lab-controls > div,
+.lab-head .label,
+.action,
+.secondary {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.lab-head,
+.lab-controls {
+  justify-content: space-between;
+  padding: 0.75rem var(--pad);
+  flex-wrap: wrap;
+}
+.lab-head {
+  background: var(--subtle);
+  border-bottom: 1px solid var(--line);
+  min-height: 54px;
+}
+.lab-head .label {
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+.lab-count {
+  font: 400 0.82rem var(--mono);
+  color: var(--muted);
+}
+.lab-controls {
+  border-top: 1px solid var(--line);
+}
+.action,
+.secondary {
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+  min-height: 44px;
+  font-size: 0.95rem;
+  font-weight: 550;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  line-height: 1.25;
+}
+.action {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent), var(--heading) 16%);
+}
+.secondary {
+  border-color: var(--strong-line);
+  color: var(--heading);
+  background: var(--surface);
+}
+.secondary:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.experiment .reset {
+  color: var(--muted);
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5rem;
+}
+.experiment .reset:hover {
+  color: var(--accent);
+}
+.experiment input {
+  accent-color: var(--accent);
+}
+@media (max-width: 500px) {
+  .lab-head {
+    gap: 0.45rem;
+    padding: 0.85rem 1rem;
+  }
+  .action,
+  .secondary {
+    padding-inline: 0.78rem;
+  }
+  .lab-controls {
+    gap: 0.5rem;
+  }
+}
+@media print {
+  .lab-controls {
+    display: none;
+  }
+}

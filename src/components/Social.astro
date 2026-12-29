@@ -1,0 +1,19 @@
+---
+import Icon from "./Icon.astro";
+import { author } from "../lib/notebook";
+---
+
+<div class="social">
+  <a href={author.github} rel="me">
+    <Icon name="github" size={18} />
+    GitHub
+  </a>
+  <a href={author.linkedin} rel="me">
+    <Icon name="linkedin" size={18} />
+    LinkedIn
+  </a>
+  <a href="/rss.xml">
+    <Icon name="rss" size={18} />
+    RSS
+  </a>
+</div>

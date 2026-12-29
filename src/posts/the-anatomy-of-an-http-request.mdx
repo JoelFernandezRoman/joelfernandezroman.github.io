@@ -1,0 +1,112 @@
+---
+title: "The Anatomy of an HTTP Request"
+summary: "Follow a request from your browser to the server and back, one header at a time."
+date: "2026-08-20"
+topics: ["Networking","Infrastructure"]
+featured: true
+illustration: "/trico/globe.webp"
+pose: "book"
+comment: "I keep my favorite pages in cache. And in paperback."
+minutes: 6
+---
+
+import HttpLab from "../components/HttpLab.astro"
+import Aside from "../components/Aside.astro"
+import Predict from "../components/Predict.astro"
+
+I opened an article twice. The second time, the browser showed the entire page even though the server sent no article text at all.
+
+There’s a clue in the network panel. The first request had a status of `200`. The second said `304`. To see how that can happen, let’s reconstruct the conversation, starting with the URL.
+
+## From a URL to a message
+
+Imagine opening this address in a new tab. I’m using a fictional site and plain HTTP/1.1 messages so we can read the pieces.
+
+```text title="Address bar"
+https://notebook.test/notes/7?lang=en#examples
+```
+
+Assume the browser needs the network, has resolved the host, and has established a secure connection using HTTP/1.1. Here’s a simplified request before encryption.
+
+```http title="Browser request"
+GET /notes/7?lang=en HTTP/1.1
+Host: notebook.test
+Accept: text/plain
+```
+
+A few things have happened already. The scheme `https` affected how we set up the connection. The hostname is in a header. The path and query travel together on the first line. The fragment `#examples` is gone.
+
+The browser needs that fragment to find a position in the document once it has the page. The server can return the very same document to a reader who opens `#references`.
+
+<Aside kind="note" title="A note on the wire">
+
+HTTP/2 and HTTP/3 encode messages differently. The lines here illustrate [HTTP/1.1 message framing](https://www.rfc-editor.org/rfc/rfc9112.html#name-message-format). The method, status codes, and conditional request semantics also apply to the newer versions.
+
+</Aside>
+
+## The blank line matters
+
+The first line names the method, request target, and protocol version. Each following field adds information. `Host` distinguishes sites that might share a server. `Accept` tells the server which response media types the client would like.
+
+Each line ends in a carriage return and line feed. An extra such pair terminates the header section. For this request, there’s no message body.
+
+Here’s a small response. To make the byte count easy to verify, the entire content is the ten ASCII characters `First note`, with no trailing newline. I’ve omitted incidental headers such as the date.
+
+```http title="Origin response"
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Content-Length: 10
+Cache-Control: no-cache
+ETag: "v1"
+
+First note
+```
+
+The response starts with a status line. The first header tells the browser how to interpret the ten bytes. The last two headers are the reason we might get away with sending those bytes just once.
+
+## A surprising cache directive
+
+Read `no-cache` literally and you might think we have to throw the page away. In fact, a cache can store this response. It has to validate it before using it again. The directive that asks caches to avoid storing a response is `no-store`.
+
+The server also gave us an entity tag, `"v1"`. Treat it as an opaque label for the selected representation. We don’t need to know whether the server generated it from a revision, a hash, or something else. We just need to send it back.
+
+```http title="A conditional request"
+GET /notes/7?lang=en HTTP/1.1
+Host: notebook.test
+Accept: text/plain
+If-None-Match: "v1"
+```
+
+<Predict question="The server still has v1. How much of the ten-byte body does it send back for this conditional GET?" choices={["All ten bytes", "Zero bytes", "Only the bytes that changed"]} answer={1}>
+
+The validator matches. The server returns a `304` with no body. Headers still travel over the network, and the browser can reuse the content it already has.
+
+</Predict>
+
+## Try both ends of the connection
+
+Start with the browser holding v1. Send a request. Now change the server’s version and send the same request again. Finally, take the cached copy away and see which header disappears.
+
+<HttpLab />
+
+Each send is a separate experiment. The checkboxes describe the starting state. You can repeat a request without the simulator silently changing the cache for the next run.
+
+| Cached copy | Server copy | Result |
+| --- | --- | --- |
+| None | v1 | 200 with the first note |
+| v1 | v1 | 304 without a body |
+| v1 | v2 | 200 with the revised note |
+
+That middle row is where the time can be confusing. The browser still has to wait for an answer, even when the body is empty. On a high-latency connection a small file can take almost as long to validate as it does to download.
+
+## Look for the round trip
+
+Open a browser’s network panel and reload a page with caching enabled. Pick one document and look at the request headers, response status, and transferred size together. If you see `If-None-Match`, look for the earlier response that supplied its value.
+
+A response served directly from a fresh local cache can avoid the round trip altogether. A `304` is evidence of a conversation. That’s the distinction I want when I’m deciding whether to shrink a resource or change how often the browser needs to ask for it.
+
+## References
+
+1. [RFC 9112 · HTTP/1.1 message format](https://www.rfc-editor.org/rfc/rfc9112.html#name-message-format)
+2. [RFC 9110 · If-None-Match](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-none-match)
+3. [RFC 9111 · Response cache directives](https://www.rfc-editor.org/rfc/rfc9111.html#name-response-directives)

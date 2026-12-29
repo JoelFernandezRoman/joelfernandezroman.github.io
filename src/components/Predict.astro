@@ -1,0 +1,156 @@
+---
+import Icon from "./Icon.astro";
+import Trico from "./Trico.astro";
+import "../styles/experiment.css";
+interface Props {
+  question: string;
+  choices: string[];
+  answer: number;
+}
+const { question, choices, answer } = Astro.props;
+---
+
+<form class="experiment prediction" data-answer={answer}>
+  <header class="lab-head">
+    <span class="label">
+      <Icon name="message" size={18} />
+      Make a prediction
+    </span>
+  </header>
+  <fieldset>
+    <legend>{question}</legend>
+    {choices.map((choice, i) => (
+      <label>
+        <input type="radio" name="choice" value={i} />
+        {choice}
+      </label>
+    ))}
+  </fieldset>
+  <div class="lab-controls">
+    <button type="submit" class="action" disabled>
+      Check answer
+    </button>
+    <button type="button" class="reset">
+      Show answer
+    </button>
+  </div>
+  <div class="verdict" aria-live="polite" hidden>
+    <Trico pose="hooray" />
+    <Trico pose="book" />
+    <div>
+      <strong></strong>
+      <slot />
+    </div>
+  </div>
+</form>
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>(".prediction")) {
+    const radios = [...form.querySelectorAll<HTMLInputElement>("input")];
+    const answer = Number(form.dataset.answer);
+    const check = form.querySelector<HTMLButtonElement>(".action")!;
+    const reset = form.querySelector<HTMLButtonElement>(".reset")!;
+    const verdict = form.querySelector<HTMLElement>(".verdict")!;
+    const [happy, read] = verdict.querySelectorAll("img");
+    function reveal(skipped = false) {
+      const correct = !skipped && radios[answer].checked;
+      radios.forEach((radio, i) => {
+        radio.disabled = true;
+        radio.parentElement!.classList.toggle("correct", i === answer);
+      });
+      happy.hidden = !correct;
+      read.hidden = correct;
+      verdict.hidden = false;
+      verdict.querySelector("strong")!.textContent = skipped
+        ? "Here’s why."
+        : correct
+          ? "Exactly."
+          : "The highlighted answer is correct.";
+      check.disabled = true;
+      reset.textContent = "Try again";
+    }
+    form.addEventListener("change", () => {
+      check.disabled = false;
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      reveal();
+    });
+    reset.addEventListener("click", () => {
+      if (verdict.hidden) return reveal(true);
+      form.reset();
+      radios.forEach((radio) => {
+        radio.disabled = false;
+        radio.parentElement!.classList.remove("correct");
+      });
+      reset.textContent = "Show answer";
+      verdict.hidden = true;
+      radios[0].focus();
+    });
+  }
+</script>
+<style>
+  fieldset {
+    border: none;
+    margin: var(--pad);
+    padding: 0;
+    min-width: 0;
+  }
+  legend {
+    color: var(--heading);
+    font-size: 1.18rem;
+    font-weight: 580;
+    line-height: 1.42;
+    margin-bottom: 1.1rem;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    margin-top: 0.6rem;
+    cursor: pointer;
+  }
+  input {
+    flex: none;
+    margin: 0;
+    width: 17px;
+    height: 17px;
+  }
+  label:has(:checked),
+  label:hover {
+    border-color: var(--strong-line);
+    background: var(--subtle);
+  }
+  label.correct {
+    background: var(--tint);
+    color: var(--accent);
+    border-color: var(--accent);
+    font-weight: 550;
+  }
+  .verdict {
+    display: flex;
+    align-items: center;
+    padding: var(--pad);
+    gap: 1rem;
+    background: var(--tint);
+  }
+  .verdict :global(img) {
+    width: 5.5rem;
+    flex: none;
+  }
+  .verdict strong {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+  @media (max-width: 480px) {
+    .verdict {
+      display: block;
+    }
+    .verdict :global(img) {
+      float: right;
+      width: 4.2rem;
+    }
+  }
+</style>

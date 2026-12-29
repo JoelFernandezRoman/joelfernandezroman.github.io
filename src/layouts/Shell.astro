@@ -1,0 +1,160 @@
+---
+import "../styles/site.css";
+import Icon from "../components/Icon.astro";
+import Search from "../components/Search.astro";
+import Trico from "../components/Trico.astro";
+import { author, description } from "../lib/notebook";
+
+interface Props {
+  title?: string;
+  summary?: string;
+  article?: boolean;
+}
+const { title, summary = description, article = false } = Astro.props;
+const fullTitle = title ? title + " · " + author.name : author.name + " · Engineering Notebook";
+const path = Astro.url.pathname;
+const pages = [
+  ["Home", "/"],
+  ["Archive", "/archive/"],
+  ["About", "/about/"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={summary} />
+    <meta name="author" content={author.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:image" content={new URL("/trico/laptop.webp", Astro.site)} />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={author.name} href="/rss.xml" />
+    <script is:inline>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem("notebook-theme");
+        } catch {}
+        const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = theme || (prefersDark ? "dark" : "light");
+        document.documentElement.classList.add("js");
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="masthead">
+      {article && <div id="progress"></div>}
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label={author.name + " home"}>
+          <img src="/favicon.svg" alt="" width="34" height="34" />
+          {author.name}
+        </a>
+        <nav id="nav" aria-label="Primary">
+          {pages.map(([name, href]) => (
+            <a href={href} aria-current={path === href ? "page" : undefined}>
+              {name}
+            </a>
+          ))}
+        </nav>
+        <div class="tools js-only">
+          <button class="icon-button" id="open-search" aria-label="Search articles" title="Search (/)">
+            <Icon name="search" size={21} />
+          </button>
+          <button
+            class="icon-button"
+            id="theme"
+            aria-label="Dark mode"
+            title="Switch theme"
+            aria-pressed="false"
+          >
+            <Icon name="moon" size={21} />
+            <Icon name="sun" size={21} />
+          </button>
+          <button
+            class="icon-button"
+            id="menu"
+            aria-label="Menu"
+            aria-expanded="false"
+            aria-controls="nav"
+          >
+            <Icon name="menu" size={22} />
+            <Icon name="close" size={22} />
+          </button>
+        </div>
+      </div>
+    </header>
+    <Search />
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="wrap footer">
+      <div class="sig">
+        <Trico pose="sleep" />
+        <div>
+          © {new Date().getFullYear()} {author.name}
+          <small>Trico is in sleep mode.</small>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href={author.github}>GitHub</a>
+        <a href={author.linkedin}>LinkedIn</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="#main">Back to top</a>
+      </div>
+    </footer>
+    <div role="status" id="notice" hidden>
+      <span></span> <a href="/archive/?saved=1">View saved</a>
+    </div>
+    <script>
+      import { initBookmarks } from "../lib/saved";
+      initBookmarks();
+      const root = document.documentElement;
+      const toggle = document.querySelector<HTMLButtonElement>("#theme")!;
+      function syncTheme() {
+        const dark = root.dataset.theme === "dark";
+        toggle.setAttribute("aria-pressed", String(dark));
+        toggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+      }
+      syncTheme();
+      toggle.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+        syncTheme();
+        try {
+          localStorage.setItem("notebook-theme", root.dataset.theme);
+        } catch {}
+      });
+      const menu = document.querySelector<HTMLButtonElement>("#menu")!;
+      const nav = document.getElementById("nav")!;
+      function setMenu(open: boolean) {
+        nav.classList.toggle("expanded", open);
+        menu.setAttribute("aria-expanded", String(open));
+      }
+      menu.addEventListener("click", (e) => {
+        const opening = !nav.classList.contains("expanded");
+        setMenu(opening);
+        if (opening && e.detail === 0) nav.querySelector("a")?.focus();
+      });
+      document.addEventListener("focusin", (e) => {
+        if (e.target !== menu && !nav.contains(e.target as Node)) setMenu(false);
+      });
+      document.addEventListener("click", (e) => {
+        if (!menu.contains(e.target as Node)) setMenu(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && nav.classList.contains("expanded")) {
+          setMenu(false);
+          menu.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

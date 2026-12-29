@@ -20,7 +20,7 @@ const codeFrame = {
 };
 
 export default defineConfig({
-  site: process.env.SITE_URL || "https://joel-engineering-notebook.ailylabs-0835.chatgpt.site",
+  site: process.env.SITE_URL || "https://joelfernandezroman.github.io",
   integrations: [mdx()],
   devToolbar: { enabled: false },
   markdown: {

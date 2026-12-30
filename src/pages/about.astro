@@ -2,11 +2,16 @@
 import Shell from "../layouts/Shell.astro";
 import Social from "../components/Social.astro";
 import Trico from "../components/Trico.astro";
+import { author } from "../lib/notebook";
 ---
 
-<Shell title="About">
+<Shell
+  type="ProfilePage"
+  title={`About ${author.name} · AI Systems Engineer`}
+  description={`${author.name} builds AI systems at Aily Labs. Learn about his work on agent memory, Python tools for researchers, and a search engine for Spanish grants.`}
+>
   <div class="about">
-    <div>
+    <div id="author">
       <h1>
         Hi, I’m Joel Fernández<span>.</span>
       </h1>

@@ -52,7 +52,7 @@
   gap: 1.15rem;
   margin-top: 1.1rem;
 }
-.byline .save {
+.byline .save:not(:hover, [aria-pressed="true"]) {
   color: var(--accent);
 }
 .subject {
@@ -103,8 +103,8 @@
 }
 .contents a[aria-current],
 .contents a:hover {
-  color: var(--accent);
-  border-color: var(--bright);
+  color: var(--bright);
+  border-color: currentColor;
 }
 .contents a[aria-current] {
   font-weight: 550;
@@ -224,6 +224,9 @@
   font-weight: 555;
   padding: 0.9rem 0;
 }
+.prose > details summary:hover {
+  color: var(--bright);
+}
 .prose > details[open] {
   padding-bottom: 1rem;
 }
@@ -260,35 +263,23 @@
   margin: 2rem var(--wider);
 }
 .listing {
-  --astro-code-foreground: #233b34;
+  --astro-code-foreground: var(--ink);
   --astro-code-background: transparent;
-  --astro-code-token-constant: #86481c;
-  --astro-code-token-string: #00724c;
-  --astro-code-token-comment: #626d68;
-  --astro-code-token-keyword: #844090;
-  --astro-code-token-parameter: #904321;
-  --astro-code-token-function: #285d9c;
-  --astro-code-token-string-expression: #00724c;
-  --astro-code-token-punctuation: #45554d;
+  --astro-code-token-constant: var(--gold);
+  --astro-code-token-string: var(--green);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-keyword: var(--accent);
+  --astro-code-token-parameter: var(--heading);
+  --astro-code-token-function: var(--blue);
+  --astro-code-token-string-expression: var(--green);
+  --astro-code-token-punctuation: var(--muted);
   --astro-code-token-link: var(--accent);
   overflow: hidden;
   min-width: 0;
   border: 1px solid var(--line);
-  background: var(--subtle);
+  background: var(--surface);
   border-radius: 9px;
   margin: 1.6rem 0;
-}
-[data-theme="dark"] .listing {
-  --astro-code-foreground: #dce7dc;
-  --astro-code-token-constant: #eab97b;
-  --astro-code-token-string: #7ae1b1;
-  --astro-code-token-comment: #97aea6;
-  --astro-code-token-keyword: #d3affb;
-  --astro-code-token-parameter: #f2a978;
-  --astro-code-token-function: #8bc9ff;
-  --astro-code-token-string-expression: #7ae1b1;
-  --astro-code-token-punctuation: #c2d1c9;
-  background: #06130f;
 }
 .listing figcaption {
   display: flex;
@@ -296,6 +287,7 @@
   justify-content: space-between;
   gap: 1rem;
   font: 500 0.84rem/1.5 var(--mono);
+  background: var(--subtle);
   color: var(--accent);
   border-bottom: 1px solid var(--line);
   padding: 0 0.6rem 0 1.15rem;
@@ -313,7 +305,7 @@
 }
 .wrap-code[aria-pressed="true"],
 .wrap-code:hover {
-  color: var(--accent);
+  color: var(--bright);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
@@ -332,7 +324,7 @@
 }
 .copy:hover,
 .copy[data-copied] {
-  color: var(--accent);
+  color: var(--bright);
 }
 .copy::before {
   content: "";
@@ -358,9 +350,6 @@
   content: ">_ ";
   font-weight: 600;
 }
-.listing[data-lang="text"] {
-  background: var(--surface);
-}
 .listing + .listing {
   margin-top: -1.3rem;
 }
@@ -384,7 +373,7 @@
   max-width: 48%;
 }
 .turn-page a:hover {
-  color: var(--accent);
+  color: var(--bright);
 }
 .turn-page .next {
   text-align: right;

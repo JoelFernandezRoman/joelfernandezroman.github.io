@@ -1,6 +1,7 @@
 ---
 title: "Things I Wish I Knew About TypeScript"
 summary: "Two small modeling choices that keep impossible UI states out of a component."
+description: "Model a search UI with TypeScript discriminated unions. Catch missing states with strictNullChecks and handle empty results without type assertions."
 topics: ["TypeScript","Architecture"]
 date: "2026-11-25"
 pose: "thinking"

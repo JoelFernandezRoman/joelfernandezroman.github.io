@@ -29,9 +29,11 @@ The optional fields below control the presentation.
 | Field | Example | Behavior |
 | --- | --- | --- |
 | `summary` | `How to spot a conditional request.` | Supplies the deck under the article title. Otherwise listings and search use the opening paragraph. |
+| `description` | `Compare two HTTP requests to see how ETags let a browser reuse a cached response.` | Sets the description for search engines and link previews. Defaults to the summary or opening paragraph. |
 | `topics` | `[Networking, Infrastructure]` | The first topic appears in lists. All topics support filtering and related articles. Defaults to Notes. |
 | `featured` | `true` | Moves the post to the featured list. Recent articles show the six newest other posts. |
-| `illustration` | `/trico/globe.webp` | Optional art for a featured article. Put custom art in `public/`. |
+| `illustration` | `/trico/globe.webp` | Art for featured listings and link previews. Put custom art in `public/`. Previews use the article’s Trico pose by default. |
+| `illustrationAlt` | `A paper airplane flying around a green globe` | Describes the illustration in link previews. |
 | `pose` | `thinking` | Choose book, terminal, coffee, thinking, sleep, or hooray. |
 | `comment` | `Try the second request again.` | Trico’s first line when tapped. |
 | `minutes` | `12` | Override the automatic estimate for hands-on articles. |
@@ -80,7 +82,11 @@ npm run preview
 
 The example test uses Python 3 and the standard library. It checks the program’s output against the article, runs the four embedded tests, and tests the optional Ollama adapter with a simulated response. No model or key is needed. The site build only needs Node.
 
-Publish the contents of `dist/` at the root of a static host. The default origin in [astro.config.mjs](astro.config.mjs) is the private Sites preview. For a different domain, set `SITE_URL` to the final origin before building. This determines canonical links, social metadata, and the links in `/rss.xml`. A private preview requires sign-in, so ordinary external feed readers need a public deployment.
+## Publishing and search
+
+The GitHub Pages workflow deploys `dist/` on pushes to `main`. The default origin in [astro.config.mjs](astro.config.mjs) is `https://joelfernandezroman.github.io`. To publish at the root of another domain, set `SITE_URL` to that origin before building. Canonical URLs, link previews, structured data, RSS, and the sitemap all use this setting.
+
+The build generates `/robots.txt` and `/sitemap.xml` from the navigation pages and published posts. Archive filters share the canonical URL `/archive/`. Drafts and the 404 page stay out of the sitemap. The SEO test builds the site with a temporary origin and checks the published URLs and metadata.
 
 ## Customize
 

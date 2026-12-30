@@ -1,21 +1,8 @@
 ---
-const poses = {
-  laptop: "typing on a laptop beside coffee and books",
-  book: "reading a technical book",
-  terminal: "holding up a tiny terminal",
-  thinking: "thinking through a problem",
-  coffee: "sipping coffee",
-  hooray: "celebrating a passing test",
-  sleep: "sleeping on a book",
-};
-type Props = { pose: keyof typeof poses; lines?: (string | undefined)[]; label?: boolean };
+import { type Pose, trico } from "../lib/trico";
+type Props = { pose: Pose; lines?: (string | undefined)[]; label?: boolean };
 const { pose, lines, label } = Astro.props;
-const alt = "Trico, a green triceratops with round glasses, " + poses[pose];
-const art = {
-  src: "/trico/" + pose + ".webp",
-  width: pose === "laptop" ? 1080 : 460,
-  height: pose === "laptop" ? 720 : 460,
-};
+const art = trico(pose);
 ---
 
 {lines ? (
@@ -28,7 +15,7 @@ const art = {
       aria-expanded="false"
       data-lines={JSON.stringify(lines.filter(Boolean))}
     >
-      <img {...art} alt={alt} fetchpriority="high" />
+      <img {...art} fetchpriority="high" />
     </button>
     {label && (
       <svg
@@ -50,7 +37,7 @@ const art = {
     <span class="speech" role="status" hidden></span>
   </div>
 ) : (
-  <img {...art} class="spot-trico" alt={alt} loading="lazy" />
+  <img {...art} class="spot-trico" loading="lazy" />
 )}
 <script>
   for (const box of document.querySelectorAll<HTMLElement>(".trico:has(.hear)")) {

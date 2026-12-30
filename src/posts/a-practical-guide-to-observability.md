@@ -1,6 +1,7 @@
 ---
 title: "A Practical Guide to Observability"
 summary: "Start with a slow request, then decide which evidence would actually explain it."
+description: "Compare two checkout traces to find a slow shipping request. See how spans, retry timings, logs, and metrics explain a spike in p95 latency."
 topics: ["Infrastructure","Architecture"]
 date: "2026-11-09"
 pose: "book"

@@ -1,6 +1,7 @@
 ---
 title: "Understanding Event-Driven Architecture"
 summary: "What happens in the gap between a database commit and publishing an event?"
+description: "Follow a bookshop order through two crashes to see how a transactional outbox prevents lost events and how consumers handle duplicate deliveries."
 topics: ["Architecture","Infrastructure"]
 date: "2026-09-11"
 pose: "thinking"

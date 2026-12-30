@@ -7,7 +7,7 @@ import Save from "../../components/Save.astro";
 import Row from "../../components/Row.astro";
 import Trico from "../../components/Trico.astro";
 import Icon from "../../components/Icon.astro";
-import { link, published, related, summary } from "../../lib/notebook";
+import { link, published, related } from "../../lib/notebook";
 import "../../styles/article.css";
 
 export async function getStaticPaths() {
@@ -30,7 +30,7 @@ const lines = [
 ];
 ---
 
-<Shell title={title} summary={summary(post)} article>
+<Shell article={post}>
   <article class:list={["article", { long }]}>
     <header class="article-head">
       <div>

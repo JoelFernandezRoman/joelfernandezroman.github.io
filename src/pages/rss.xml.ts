@@ -1,25 +1,23 @@
 import type { APIRoute } from "astro";
-import { author, description, link, published, summary } from "../lib/notebook";
-
-const escape = (s: string) =>
-  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+import { description, link, published, siteName, summary } from "../lib/notebook";
+import { escapeXml } from "../lib/xml";
 
 export const GET: APIRoute = async ({ site }) => {
   const items = (await published()).map((post) => {
-    const url = escape(new URL(link(post), site).href);
+    const url = escapeXml(new URL(link(post), site).href);
     return `<item>
-      <title>${escape(post.data.title)}</title>
+      <title>${escapeXml(post.data.title)}</title>
       <pubDate>${post.data.date.toUTCString()}</pubDate>
       <link>${url}</link><guid>${url}</guid>
-      <description>${escape(summary(post))}</description>
+      <description>${escapeXml(summary(post))}</description>
     </item>`;
   });
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-  <title>${escape(author.name)} · Engineering Notebook</title>
-  <link>${site}</link>
-  <description>${escape(description)}</description>
+  <title>${escapeXml(siteName)}</title>
+  <link>${escapeXml(new URL("/", site).href)}</link>
+  <description>${escapeXml(description)}</description>
   <language>en</language>
   ${items.join("\n")}
 </channel></rss>`,

@@ -10,7 +10,7 @@ const featured = posts.filter((p) => p.data.featured);
 const recent = posts.filter((p) => !p.data.featured).slice(0, 6);
 ---
 
-<Shell>
+<Shell type="WebSite">
   <section class="intro">
     <div class="welcome">
       <h1>
@@ -100,7 +100,7 @@ const recent = posts.filter((p) => !p.data.featured).slice(0, 6);
     line-height: 1.13;
   }
   .welcome h1 span {
-    color: var(--green);
+    color: var(--accent);
     position: relative;
   }
   .welcome h1 svg {
@@ -109,7 +109,7 @@ const recent = posts.filter((p) => !p.data.featured).slice(0, 6);
     width: 114%;
     bottom: -3%;
     height: 0.2em;
-    color: var(--bright);
+    color: var(--violet);
     transform: rotate(-1deg);
   }
   .welcome p {
@@ -139,6 +139,7 @@ const recent = posts.filter((p) => !p.data.featured).slice(0, 6);
     gap: 0.3rem 1.65rem;
   }
   .index a {
+    color: var(--green);
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -152,6 +153,7 @@ const recent = posts.filter((p) => !p.data.featured).slice(0, 6);
     color: var(--muted);
   }
   .index a:hover {
+    color: var(--bright);
     text-decoration: underline;
   }
   @media (max-width: 760px) {

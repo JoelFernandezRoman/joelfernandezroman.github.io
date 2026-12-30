@@ -17,25 +17,24 @@
 }
 
 :root {
-  --paper: #fcfbf5;
-  --surface: #fffefb;
-  --subtle: #f3f3eb;
-  --heading: #132621;
-  --ink: #35433e;
-  --muted: #62706a;
-  --line: #dedfd5;
-  --strong-line: #b7c4b9;
-  --accent: #007955;
-  --green: #038760;
-  --bright: #0a996e;
-  --tint: #e0f5e9;
-  --on-accent: #fff;
-  --gold: #915712;
-  --gold-bg: #fff3d8;
+  --paper: #fffaf0;
+  --surface: #fffdf8;
+  --subtle: #f5f1ed;
+  --heading: #19192b;
+  --ink: #333443;
+  --muted: #646174;
+  --line: #ded9df;
+  --strong-line: #8d889b;
+  --accent: #6a4298;
+  --bright: #523078;
+  --tint: #f1eafa;
+  --on-accent: var(--paper);
+  --green: #006f50;
+  --gold: #925512;
   --violet: #73529d;
-  --violet-bg: #f1eafa;
   --blue: #305f95;
-  --blue-bg: #e7effb;
+  --gold-bg: color-mix(in srgb, var(--gold) 9%, var(--surface));
+  --blue-bg: color-mix(in srgb, var(--blue) 9%, var(--surface));
   --measure: 42rem;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --max: 980px;
@@ -44,25 +43,21 @@
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --paper: #091a16;
-  --surface: #10251f;
-  --subtle: #112722;
-  --heading: #f1f5e9;
-  --ink: #d1ded5;
-  --muted: #9eb4aa;
-  --line: #283e36;
-  --strong-line: #48665b;
-  --accent: #57deb1;
-  --green: #3bd39f;
-  --bright: #36c893;
-  --tint: #12392e;
-  --on-accent: #062319;
-  --gold: #efbd73;
-  --gold-bg: #332c1a;
+  --paper: #0d1321;
+  --surface: #151c2d;
+  --subtle: #1b2234;
+  --heading: #fbf0d9;
+  --ink: #f0eff4;
+  --muted: #b7bece;
+  --line: #374156;
+  --strong-line: #6a7386;
+  --accent: #d3aff5;
+  --bright: #dabaff;
+  --tint: #2d2541;
+  --green: #78e5ae;
+  --gold: #ffd454;
   --violet: #c8aff4;
-  --violet-bg: #29233b;
   --blue: #9bc9ff;
-  --blue-bg: #152f42;
   color-scheme: dark;
 }
 * {
@@ -87,7 +82,7 @@ body:has(dialog[open]) {
 }
 ::selection {
   color: var(--heading);
-  background: color-mix(in srgb, var(--bright) 30%, var(--paper));
+  background: var(--tint);
 }
 :focus-visible {
   outline: 2px solid var(--bright);
@@ -135,7 +130,12 @@ a {
   text-decoration-thickness: 1px;
 }
 a:hover {
+  color: var(--bright);
   text-decoration-thickness: 2px;
+}
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 button,
 input,
@@ -224,7 +224,6 @@ nav a,
 .social a,
 .foot-links a,
 .plain-link {
-  color: var(--heading);
   text-decoration: none;
 }
 .brand {
@@ -246,11 +245,8 @@ nav a {
   color: var(--ink);
 }
 nav a:hover,
-nav a[aria-current],
-.social a:hover,
-.foot-links a:hover,
-.plain-link:hover {
-  color: var(--accent);
+nav a[aria-current] {
+  color: var(--bright);
 }
 nav a[aria-current]::after {
   content: "";
@@ -278,12 +274,15 @@ nav a[aria-current]::after {
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  color: var(--heading);
+  color: var(--accent);
   border-radius: 8px;
 }
 .icon-button:hover {
   background: var(--subtle);
-  color: var(--accent);
+  color: var(--bright);
+}
+.icon-sun {
+  color: var(--gold);
 }
 #menu,
 [data-theme="dark"] .icon-moon,
@@ -309,8 +308,14 @@ nav a[aria-current]::after {
   gap: 0.65rem;
   flex-shrink: 0;
 }
-.section-heading .icon {
+.section-heading h2 .icon {
+  color: var(--violet);
+}
+.section-heading h2 .icon-tag {
   color: var(--green);
+}
+.section-heading h2 .icon-star {
+  color: var(--gold);
 }
 .section-heading::after {
   content: "";
@@ -335,7 +340,7 @@ nav a[aria-current]::after {
   color: var(--muted);
 }
 .save[aria-pressed="true"] {
-  color: var(--accent);
+  color: var(--bright);
 }
 .save[aria-pressed="true"] svg {
   fill: currentColor;
@@ -384,7 +389,6 @@ nav a[aria-current]::after {
   flex-wrap: wrap;
 }
 .foot-links a {
-  color: var(--ink);
   line-height: 44px;
 }
 

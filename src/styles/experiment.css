@@ -58,16 +58,17 @@
   color: var(--on-accent);
 }
 .action:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent), var(--heading) 16%);
+  background: var(--bright);
 }
 .secondary {
   border-color: var(--strong-line);
-  color: var(--heading);
+  color: var(--accent);
   background: var(--surface);
 }
 .secondary:hover:not(:disabled) {
   background: var(--tint);
-  border-color: var(--accent);
+  color: var(--bright);
+  border-color: currentColor;
 }
 .experiment .reset {
   color: var(--muted);
@@ -78,7 +79,7 @@
   gap: 0.5rem;
 }
 .experiment .reset:hover {
-  color: var(--accent);
+  color: var(--bright);
 }
 .experiment input {
   accent-color: var(--accent);

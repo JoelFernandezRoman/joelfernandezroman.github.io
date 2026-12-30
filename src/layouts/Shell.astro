@@ -1,23 +1,15 @@
 ---
 import "../styles/site.css";
+import type { ComponentProps } from "astro/types";
 import Icon from "../components/Icon.astro";
 import Search from "../components/Search.astro";
+import Seo from "../components/Seo.astro";
 import Trico from "../components/Trico.astro";
-import { author, description } from "../lib/notebook";
+import { author, pages, siteName } from "../lib/notebook";
 
-interface Props {
-  title?: string;
-  summary?: string;
-  article?: boolean;
-}
-const { title, summary = description, article = false } = Astro.props;
-const fullTitle = title ? title + " · " + author.name : author.name + " · Engineering Notebook";
+type Props = ComponentProps<typeof Seo>;
+const { article } = Astro.props;
 const path = Astro.url.pathname;
-const pages = [
-  ["Home", "/"],
-  ["Archive", "/archive/"],
-  ["About", "/about/"],
-];
 ---
 
 <!doctype html>
@@ -25,16 +17,9 @@ const pages = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
-    <meta name="description" content={summary} />
-    <meta name="author" content={author.name} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={summary} />
-    <meta property="og:type" content={article ? "article" : "website"} />
-    <meta property="og:image" content={new URL("/trico/laptop.webp", Astro.site)} />
-    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <Seo {...Astro.props} />
     <link rel="icon" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title={author.name} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={siteName} href="/rss.xml" />
     <script is:inline>
       (() => {
         let theme;

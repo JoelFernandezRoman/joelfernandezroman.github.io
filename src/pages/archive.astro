@@ -3,12 +3,16 @@ import Shell from "../layouts/Shell.astro";
 import Row from "../components/Row.astro";
 import Icon from "../components/Icon.astro";
 import Trico from "../components/Trico.astro";
-import { published, topics } from "../lib/notebook";
+import { author, published, topics } from "../lib/notebook";
 const posts = await published();
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
 ---
 
-<Shell title="Archive">
+<Shell
+  type="CollectionPage"
+  title={`Software Engineering Article Archive · ${author.name}`}
+  description={`Browse ${author.name}’s articles by year or filter by topic, from AI agents and Python to TypeScript, networking, and software architecture.`}
+>
   <header class="archive-head">
     <h1>
       Archive<span>.</span>
@@ -187,16 +191,17 @@ const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
     flex: 1;
   }
   .filter-input:focus-within {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--bright);
   }
   #saved {
+    color: var(--accent);
     gap: 0.45rem;
   }
   #saved[aria-pressed="true"],
   #saved:hover {
-    color: var(--accent);
+    color: var(--bright);
     background: var(--tint);
-    border-color: var(--accent);
+    border-color: currentColor;
   }
   #saved[aria-pressed="true"] :global(svg) {
     fill: currentColor;
@@ -226,6 +231,9 @@ const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
     color: var(--accent);
     text-decoration: underline;
     min-height: 44px;
+  }
+  #clear:hover {
+    color: var(--bright);
   }
   @media (max-width: 680px) {
     .archive-head {

@@ -1,6 +1,7 @@
 ---
 title: "My Development Environment"
 summary: "A small reproducible setup for switching between Python projects without losing the thread."
+description: "How I use Git, Zsh, Python virtual environments, and unittest to switch between projects and pick up where I left off."
 topics: ["Dev tools","Python","Notes"]
 date: "2026-10-19"
 pose: "coffee"

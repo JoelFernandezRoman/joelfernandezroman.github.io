@@ -1,0 +1,85 @@
+---
+import { author, description as siteDescription, type Post, siteName, summary } from "../lib/notebook";
+import { trico } from "../lib/trico";
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: "WebSite" | "WebPage" | "ProfilePage" | "CollectionPage";
+  article?: Post;
+  noindex?: boolean;
+}
+
+const { article, type = "WebPage", noindex = false } = Astro.props;
+const data = article?.data;
+const title = article
+  ? `${article.data.title} · ${author.name}`
+  : Astro.props.title ?? `${author.name} · Software Engineering & AI Notebook`;
+const description = article
+  ? article.data.description ?? summary(article)
+  : Astro.props.description ?? siteDescription;
+const indexable = !noindex && !data?.draft;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(Astro.url.pathname);
+const art = data?.illustration
+  ? { src: data.illustration, alt: data.illustrationAlt }
+  : trico(data?.pose ?? (type === "ProfilePage" ? "coffee" : "laptop"));
+const image = absolute(art.src);
+const card = "width" in art && art.width > art.height ? "summary_large_image" : "summary";
+const person = {
+  "@type": "Person",
+  "@id": absolute("/about/#author"),
+  name: author.name,
+  url: absolute("/about/"),
+  sameAs: [author.github, author.linkedin],
+};
+const schema = {
+  "@context": "https://schema.org",
+  "@type": data ? "BlogPosting" : type,
+  url: canonical,
+  name: type === "WebSite" ? siteName : data?.title ?? title,
+  description,
+  inLanguage: "en",
+  image,
+  ...(type === "ProfilePage" ? { mainEntity: person } : { author: person }),
+  ...(data && {
+    headline: data.title,
+    mainEntityOfPage: canonical,
+    datePublished: data.date.toISOString(),
+    articleSection: data.topics[0],
+    keywords: data.topics,
+  }),
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content={author.name} />
+<meta name="robots" content={indexable ? "max-image-preview:large" : "noindex"} />
+{indexable && (
+  <>
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    {art.alt && <meta property="og:image:alt" content={art.alt} />}
+    <meta name="twitter:card" content={card} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    {art.alt && <meta name="twitter:image:alt" content={art.alt} />}
+    {data && (
+      <>
+        <link rel="author" href={person.url} />
+        <meta property="article:author" content={person.url} />
+        <meta property="article:published_time" content={data.date.toISOString()} />
+        <meta property="article:section" content={data.topics[0]} />
+        {data.topics.map((topic) => <meta property="article:tag" content={topic} />)}
+      </>
+    )}
+    <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")} />
+  </>
+)}

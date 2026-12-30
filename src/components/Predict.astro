@@ -120,13 +120,13 @@ const { question, choices, answer } = Astro.props;
   }
   label:has(:checked),
   label:hover {
-    border-color: var(--strong-line);
-    background: var(--subtle);
+    border-color: var(--bright);
+    background: var(--tint);
   }
   label.correct {
     background: var(--tint);
-    color: var(--accent);
-    border-color: var(--accent);
+    color: var(--green);
+    border-color: currentColor;
     font-weight: 550;
   }
   .verdict {

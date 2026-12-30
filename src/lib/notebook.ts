@@ -6,8 +6,14 @@ export const author = {
   linkedin: "https://www.linkedin.com/in/joel-fernandez-roman/",
 };
 
-export const description =
-  "Notes and interactive articles by Joel Fernández on software engineering, AI, infrastructure, and developer tools.";
+export const siteName = author.name + " · Engineering Notebook";
+export const description = `Explore ${author.name}’s software engineering notebook. Build a Python AI agent, experiment with HTTP caching, and trace slow requests.`;
+
+export const pages = [
+  ["Home", "/"],
+  ["Archive", "/archive/"],
+  ["About", "/about/"],
+] as const;
 
 export type Post = CollectionEntry<"posts">;
 export async function published() {
@@ -30,7 +36,8 @@ export function topics(posts: Post[]) {
 }
 
 export function summary(post: Post) {
-  if (post.data.summary) return post.data.summary;
+  const deck = post.data.summary?.trim();
+  if (deck) return deck;
   const first = post.body
     ?.split(/\n\s*\n/)
     .find((p) => /^\p{L}/u.test(p.trim()) && !p.trim().startsWith("import "));
@@ -38,7 +45,8 @@ export function summary(post: Post) {
     first
       ?.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
       .replace(/[*_`]/g, "")
-      .trim() ?? "";
+      .replace(/\s+/g, " ")
+      .trim() || post.data.title;
   return clean.length <= 165 ? clean : clean.slice(0, 162).replace(/\s\S*$/, "") + "…";
 }
 

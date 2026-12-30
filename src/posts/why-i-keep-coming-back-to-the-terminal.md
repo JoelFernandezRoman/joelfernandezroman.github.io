@@ -1,6 +1,7 @@
 ---
 title: "Why I Keep Coming Back to the Terminal"
 summary: "An argument for keeping a few useful questions in plain text."
+description: "Find files that often change together using git log --full-diff and a short shell pipeline. See how I save the question alongside the command."
 topics: ["Dev tools","Notes"]
 date: "2026-12-08"
 pose: "terminal"
